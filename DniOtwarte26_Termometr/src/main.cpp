@@ -4,7 +4,9 @@
 #define DHT_PIN 0
 #define TONE_PIN 1
 #define DHT_TYPE DHT11
-#define HUMIDITY_THRESHOLD 70.0
+
+#define HUMIDITY_THRESHOLD 64.0
+#define TEMPERATURE_THRESHOLD 27.0
 
 DHT dht(DHT_PIN, DHT_TYPE);
 bool alarmActive = false;
@@ -33,16 +35,16 @@ void loop() {
   
   Serial.printf("Temperature: %.1f°C, Humidity: %.1f%%\n", temperature, humidity);
   
-  // Trigger alarm tone if humidity exceeds threshold
-  if (humidity > HUMIDITY_THRESHOLD) {
+  // Trigger alarm tone if humidity or temperature exceeds threshold
+  if (humidity > HUMIDITY_THRESHOLD || temperature > TEMPERATURE_THRESHOLD) {
     if (!alarmActive) {
-      Serial.println("HUMIDITY ALERT!");
+      Serial.println("ALERT!");
       alarmActive = true;
     }
     tone(TONE_PIN, 800, 800); 
   } else {
     if (alarmActive) {
-      Serial.println("Humidity normal");
+      Serial.println("normal");
       alarmActive = false;
     }
     noTone(TONE_PIN);

@@ -3,7 +3,7 @@
 constexpr uint8_t IN1_PIN = 0;
 constexpr uint8_t IN2_PIN = 1;
 
-constexpr float OSC_HZ = 0.5f;          // one full speed wave every 5 seconds
+constexpr float OSC_HZ = 0.5;
 constexpr uint16_t PWM_MAX = 255;
 
 void setup() {
