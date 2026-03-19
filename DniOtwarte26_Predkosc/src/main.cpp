@@ -4,27 +4,24 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 
+#define TIME_INTERVAL_MS 50
+
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
 Ultrasonic ultrasonic1(0,1);	// An ultrasonic sensor HC-04
+
 #define LED_PIN 3
 #define BUZZER_PIN 2
-#define I2C_SDA_PIN 8
-#define I2C_SCL_PIN 9
-#define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
-#define SCREEN_ADDRESS 0x3C
-
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 
 void setup() {
   Serial.begin(9600);
   pinMode(LED_PIN, OUTPUT);
   pinMode(BUZZER_PIN, OUTPUT);
 
-  Wire.setSDA(I2C_SDA_PIN);
-  Wire.setSCL(I2C_SCL_PIN);
+  Wire.setSDA(8);
+  Wire.setSCL(9);
   Wire.begin();
 
-  if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
     Serial.println("SSD1306 init failed");
     while (true) {
       delay(1000);
@@ -45,7 +42,7 @@ int previousDistance = 0;
 void loop() {
   int distance = ultrasonic1.read(); // Reads the distance in centimeters
   int delta = distance - previousDistance;
-  float speed = -((float)delta / 0.050); // Speed in cm/s (distance change over time)
+  float speed = -((float)delta / (TIME_INTERVAL_MS / 1000.0)); // Speed in cm/s (distance change over time)
   previousDistance = distance;
 
   Serial.print("Speed: ");
@@ -57,10 +54,11 @@ void loop() {
   display.print("d: ");
   display.print(distance);
   display.println(" cm");
+  
   display.println("v: ");
   display.print(speed, 1);
   display.println(" cm/s");
   display.display();
 
-  delay(50);
+  delay(TIME_INTERVAL_MS);
 }
